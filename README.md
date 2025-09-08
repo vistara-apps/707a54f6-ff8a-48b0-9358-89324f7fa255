@@ -1,188 +1,251 @@
-# Righteous - Legal Rights MiniApp
+# Righteous - Legal Rights Guide
 
-Your pocket guide to legal rights, simplified. A Farcaster MiniApp that provides instant, simplified access to legal rights information and scenario-specific guidance for users in stressful situations.
+> Your pocket guide to legal rights, simplified.
+
+Righteous is a Farcaster MiniApp that provides instant, simplified access to legal rights information and scenario-specific guidance for users in stressful situations. Built with Next.js, TypeScript, and AI-powered assistance.
 
 ## 🚀 Features
 
 ### Core Features
-- **On-Demand Rights Reference**: Search and instantly retrieve plain-language explanations of legal rights
-- **Simplified Legal Language**: Complex legal jargon translated into easy-to-understand, actionable language
-- **Scenario-Specific Guidance**: Tailored advice and actionable checklists for common stressful situations
-- **AI-Powered Assistant**: Personalized legal guidance using OpenAI GPT-4
-- **Micro-transactions**: Tiered access to premium content and advanced features
+- **On-Demand Rights Reference**: Instant access to plain-language legal rights information
+- **Simplified Legal Language**: Complex legal jargon translated into actionable guidance
+- **Scenario-Specific Guidance**: Tailored advice for common legal situations with AI assistance
+- **Farcaster Frame Integration**: Seamless interaction within the Farcaster ecosystem
+- **Micro-transaction Support**: Tiered access to premium content and personalized guidance
 
 ### Technical Features
-- **Farcaster Frame Integration**: Native frame interactions within the Farcaster ecosystem
-- **Wallet Integration**: Seamless authentication and payments via Privy
-- **Real-time Database**: Powered by Supabase with Row Level Security
-- **Responsive Design**: Optimized for mobile and frame interactions
-- **Edge Runtime**: Fast frame image generation
+- **AI-Powered Chat**: OpenAI integration for personalized legal guidance
+- **Search Functionality**: Intelligent search with relevance scoring
+- **Responsive Design**: Mobile-first approach with dark mode
+- **Frame Support**: Full Farcaster Frame implementation
+- **Wallet Integration**: Privy for seamless Web3 authentication
+- **Payment Processing**: Stripe integration for micro-transactions
 
 ## 🛠 Tech Stack
 
-- **Frontend**: Next.js 14, TypeScript, Tailwind CSS
-- **Backend**: Next.js API Routes, Edge Runtime
+- **Framework**: Next.js 14 with App Router
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS with custom design system
+- **UI Components**: Radix UI primitives
+- **AI**: OpenAI GPT-4 for legal guidance
 - **Database**: Supabase (PostgreSQL)
-- **AI**: OpenAI GPT-4
-- **Authentication**: Privy
-- **Payments**: Stripe integration
-- **Frame**: Farcaster Frame API
-- **Styling**: Custom design system with Tailwind
+- **Authentication**: Privy for wallet connection
+- **Payments**: Stripe for fiat transactions
+- **Farcaster**: Neynar API for Frame integration
+- **Deployment**: Vercel-ready
 
-## 📋 Prerequisites
+## 📦 Installation
 
-- Node.js 18+ and npm/yarn
-- Supabase account and project
-- OpenAI API key
-- Privy account (for wallet integration)
-- Stripe account (for payments)
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd righteous
+   ```
 
-## 🚀 Getting Started
+2. **Install dependencies**
+   ```bash
+   npm install
+   # or
+   yarn install
+   # or
+   pnpm install
+   ```
 
-### 1. Clone and Install
+3. **Set up environment variables**
+   ```bash
+   cp .env.example .env.local
+   ```
+   
+   Fill in your API keys and configuration:
+   - OpenAI API key for AI features
+   - Supabase project URL and keys
+   - Privy app ID for wallet authentication
+   - Stripe keys for payments
+   - Neynar API key for Farcaster integration
 
-```bash
-git clone <repository-url>
-cd righteous-legal-miniapp
-npm install
-```
+4. **Run the development server**
+   ```bash
+   npm run dev
+   # or
+   yarn dev
+   # or
+   pnpm dev
+   ```
 
-### 2. Environment Setup
+5. **Open your browser**
+   Navigate to [http://localhost:3000](http://localhost:3000)
 
-Create a `.env.local` file:
-
-```env
-# App Configuration
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-
-# OpenAI
-OPENAI_API_KEY=your_openai_api_key
-
-# Privy (Wallet Integration)
-NEXT_PUBLIC_PRIVY_APP_ID=your_privy_app_id
-PRIVY_APP_SECRET=your_privy_app_secret
-
-# Stripe (Payments)
-STRIPE_SECRET_KEY=your_stripe_secret_key
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
-STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
-
-# Farcaster (Optional - for enhanced features)
-NEYNAR_API_KEY=your_neynar_api_key
-```
-
-### 3. Database Setup
-
-Run the database schema and seed data:
-
-```bash
-# Connect to your Supabase project and run:
-psql -h your-supabase-host -U postgres -d postgres -f database/schema.sql
-psql -h your-supabase-host -U postgres -d postgres -f database/seed.sql
-```
-
-### 4. Development
-
-```bash
-npm run dev
-```
-
-Visit `http://localhost:3000` to see the app.
-
-## 📁 Project Structure
+## 🏗 Project Structure
 
 ```
 src/
-├── app/                    # Next.js app directory
+├── app/                    # Next.js App Router
 │   ├── api/               # API routes
-│   │   ├── ai/           # AI guidance endpoints
-│   │   ├── frame/        # Farcaster frame endpoints
-│   │   └── payment/      # Payment processing
-│   ├── frame/            # Frame-specific pages
-│   └── globals.css       # Global styles
+│   │   ├── chat/          # AI chat endpoints
+│   │   ├── frame/         # Farcaster Frame endpoints
+│   │   └── search/        # Search functionality
+│   ├── globals.css        # Global styles
+│   ├── layout.tsx         # Root layout
+│   └── page.tsx           # Home page
 ├── components/            # React components
-│   ├── ui/               # Base UI components
-│   └── righteous/        # App-specific components
-├── lib/                  # Utility libraries
-│   ├── openai.ts        # OpenAI service
-│   ├── supabase.ts      # Database service
-│   └── utils.ts         # Helper functions
-├── types/               # TypeScript type definitions
-└── styles/              # Additional styles
-
-database/
-├── schema.sql           # Database schema
-└── seed.sql            # Sample data
+│   ├── features/          # Feature-specific components
+│   ├── layout/            # Layout components
+│   └── ui/                # Reusable UI components
+├── data/                  # Sample data and constants
+├── lib/                   # Utility libraries
+│   ├── openai.ts          # OpenAI service
+│   ├── supabase.ts        # Database client
+│   └── utils.ts           # Helper functions
+└── types/                 # TypeScript type definitions
 ```
 
 ## 🎨 Design System
 
-The app uses a custom design system based on the PRD specifications:
+The app uses a custom design system with:
 
-### Colors
-- **Background**: `hsl(230 15% 10%)`
-- **Surface**: `hsl(230 15% 15%)`
-- **Primary**: `hsl(220 50% 50%)`
-- **Accent**: `hsl(180 60% 50%)`
-- **Text Primary**: `hsl(0 0% 95%)`
-- **Text Secondary**: `hsl(0 0% 75%)`
+- **Colors**: Dark theme with blue primary and cyan accent
+- **Typography**: System fonts with semantic sizing
+- **Spacing**: Consistent 8px grid system
+- **Components**: Modular, accessible UI components
+- **Animations**: Smooth transitions and micro-interactions
 
-### Components
-- **AppShell**: Main layout with header and footer
-- **SearchBar**: Search interface with suggestions
-- **RighteousCard**: Content cards with premium indicators
-- **AgentChat**: AI-powered chat interface
-- **Button**: Primary, secondary, and icon variants
+### Design Tokens
+```css
+/* Colors */
+--primary: hsl(220 50% 50%)      /* Blue */
+--accent: hsl(180 60% 50%)       /* Cyan */
+--bg: hsl(230 15% 10%)           /* Dark background */
+--surface: hsl(230 15% 15%)      /* Card background */
+--text-primary: hsl(0 0% 95%)    /* Primary text */
+--text-secondary: hsl(0 0% 75%)  /* Secondary text */
 
-## 🔧 API Endpoints
+/* Spacing */
+--spacing-sm: 8px
+--spacing-md: 12px
+--spacing-lg: 20px
 
-### AI Guidance
-- `POST /api/ai/guidance` - Generate scenario-specific legal guidance
+/* Border Radius */
+--radius-sm: 6px
+--radius-md: 10px
+--radius-lg: 16px
+```
 
-### Farcaster Frame
-- `GET/POST /api/frame` - Main frame interactions
-- `GET /api/frame/image` - Dynamic frame image generation
+## 🔌 API Endpoints
 
-### Search
-- `GET /api/search` - Search rights topics and scenarios
+### Search API
+- `GET /api/search?q={query}` - Search legal rights topics
+- `POST /api/search` - Advanced search with filters
 
-### Payments
-- `POST /api/payment/create` - Create payment intent
-- `POST /api/payment/webhook` - Stripe webhook handler
+### Chat API
+- `POST /api/chat` - AI-powered legal guidance
+- `GET /api/chat?userId={id}` - Get chat history
+
+### Frame API
+- `GET /api/frame` - Initial Farcaster Frame
+- `POST /api/frame` - Handle Frame interactions
+- `GET /api/frame/image` - Generate Frame images
+
+## 🤖 AI Integration
+
+The app uses OpenAI GPT-4 for:
+
+1. **Legal Text Simplification**: Converting complex legal language to plain English
+2. **Scenario Guidance**: Providing step-by-step advice for specific situations
+3. **Search Enhancement**: Generating relevant keywords and analyzing user intent
+4. **Real-time Chat**: Streaming responses for interactive guidance
+
+### AI Service Features
+- Prompt engineering for legal accuracy
+- Token usage tracking
+- Error handling and fallbacks
+- Streaming responses for better UX
+
+## 🔗 Farcaster Frame Integration
+
+The app provides a full Farcaster Frame experience:
+
+- **Interactive Buttons**: Navigate through legal categories
+- **Search Input**: Direct search from Frame interface
+- **Dynamic Images**: Generated images for different Frame states
+- **Deep Linking**: Seamless transition to full app experience
+
+### Frame Flow
+1. Initial Frame with main options
+2. Category selection (Employment, Housing, etc.)
+3. Search input or scenario selection
+4. Results display with action buttons
+5. Deep link to full app for detailed guidance
+
+## 💳 Payment Integration
+
+Micro-transaction support for premium content:
+
+- **Free Tier**: Basic rights lookup and general information
+- **Premium Content**: Detailed scenario guides ($1-2 each)
+- **AI Guidance**: Personalized assistance ($5 per session)
+- **Stripe Integration**: Secure payment processing
+- **Wallet Payments**: Future crypto payment support
 
 ## 🗄 Database Schema
 
-### Tables
-- **users**: User accounts linked to Farcaster profiles
-- **rights_topics**: Legal rights topics with simplified explanations
-- **scenarios**: Common legal scenarios with AI guidance templates
-- **transactions**: Payment transactions for premium content
+### Core Entities
 
-### Key Features
-- Row Level Security (RLS) for data protection
-- Full-text search indexes for content discovery
-- Automatic timestamp updates
-- Premium content access control
+**Users**
+- userId (UUID)
+- farcasterProfileId
+- walletAddress
+- purchasedContentIds
+- createdAt, updatedAt
+
+**RightsTopics**
+- topicId (UUID)
+- title, shortDescription, detailedContent
+- keywords (array)
+- category, isPremium, price
+- createdAt, updatedAt
+
+**Scenarios**
+- scenarioId (UUID)
+- title, triggerKeywords
+- aiPromptTemplate, checklists
+- rightsReferenced (array)
+- category, isPremium, price
+- createdAt, updatedAt
+
+**Transactions**
+- transactionId (UUID)
+- userId, contentId
+- amount, paymentMethod
+- timestamp
 
 ## 🚀 Deployment
 
-### Vercel (Recommended)
+### Vercel Deployment (Recommended)
 
-1. Connect your GitHub repository to Vercel
-2. Add environment variables in Vercel dashboard
-3. Deploy automatically on push to main branch
+1. **Connect your repository** to Vercel
+2. **Set environment variables** in Vercel dashboard
+3. **Deploy** - Vercel will automatically build and deploy
 
 ### Manual Deployment
 
-```bash
-npm run build
-npm start
-```
+1. **Build the application**
+   ```bash
+   npm run build
+   ```
+
+2. **Start production server**
+   ```bash
+   npm start
+   ```
+
+### Environment Variables for Production
+
+Ensure all required environment variables are set:
+- `NEXT_PUBLIC_APP_URL` - Your production URL
+- `OPENAI_API_KEY` - OpenAI API key
+- `SUPABASE_*` - Supabase configuration
+- `STRIPE_*` - Stripe payment keys
+- `NEYNAR_API_KEY` - Farcaster integration
 
 ## 🧪 Testing
 
@@ -197,41 +260,25 @@ npm run test:watch
 npm run test:coverage
 ```
 
-## 📝 Usage Examples
+## 📝 Development Guidelines
 
-### Basic Search
-```typescript
-import { SearchBar } from '@/components/righteous/SearchBar';
+### Code Style
+- Use TypeScript for type safety
+- Follow ESLint and Prettier configurations
+- Use semantic commit messages
+- Write descriptive component and function names
 
-<SearchBar 
-  onSearch={(query) => handleSearch(query)}
-  placeholder="Search legal rights..."
-/>
-```
+### Component Guidelines
+- Keep components small and focused
+- Use composition over inheritance
+- Implement proper error boundaries
+- Follow accessibility best practices
 
-### AI Chat Integration
-```typescript
-import { AgentChat } from '@/components/righteous/AgentChat';
-
-<AgentChat
-  variant="withContext"
-  initialMessage="How can I help with your legal situation?"
-  onResponse={(response) => console.log(response)}
-/>
-```
-
-### Premium Content
-```typescript
-import { RighteousCard } from '@/components/righteous/RighteousCard';
-
-<RighteousCard
-  title="Workplace Discrimination"
-  description="Comprehensive employment rights guide"
-  isPremium={true}
-  price={2.99}
-  onClick={() => handlePurchase()}
-/>
-```
+### API Guidelines
+- Use proper HTTP status codes
+- Implement rate limiting for production
+- Add request validation
+- Include comprehensive error handling
 
 ## 🤝 Contributing
 
@@ -247,16 +294,31 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🆘 Support
 
-For support, email support@righteous.app or join our Discord community.
+For support and questions:
+- Create an issue in this repository
+- Contact the development team
+- Check the documentation for common solutions
 
-## 🙏 Acknowledgments
+## 🔮 Roadmap
 
-- OpenAI for AI-powered legal guidance
-- Supabase for database infrastructure
-- Farcaster for the decentralized social protocol
-- Privy for wallet integration
-- The legal aid community for inspiration
+### Phase 1 (Current)
+- ✅ Core search functionality
+- ✅ AI-powered guidance
+- ✅ Farcaster Frame integration
+- ✅ Basic payment system
+
+### Phase 2 (Next)
+- [ ] Advanced user profiles
+- [ ] Bookmark and save functionality
+- [ ] Multi-language support
+- [ ] Enhanced AI training
+
+### Phase 3 (Future)
+- [ ] Legal professional network
+- [ ] Document generation
+- [ ] Court filing assistance
+- [ ] Mobile app
 
 ---
 
-Built with ❤️ for the Farcaster ecosystem
+**Righteous** - Empowering everyone with accessible legal knowledge. 🏛️⚖️
