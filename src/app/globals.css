@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 230 15% 10%;
+    --foreground: 0 0% 95%;
+    --card: 230 15% 15%;
+    --card-foreground: 0 0% 95%;
+    --popover: 230 15% 15%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 220 50% 50%;
+    --primary-foreground: 0 0% 95%;
+    --secondary: 230 15% 20%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 230 15% 20%;
+    --muted-foreground: 0 0% 75%;
+    --accent: 180 60% 50%;
+    --accent-foreground: 0 0% 10%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 95%;
+    --border: 230 15% 25%;
+    --input: 230 15% 25%;
+    --ring: 220 50% 50%;
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  .righteous-container {
+    @apply max-w-xl mx-auto px-4;
+  }
+  
+  .righteous-card {
+    @apply bg-surface rounded-righteous-md p-righteous-md shadow-righteous-card;
+  }
+  
+  .righteous-button-primary {
+    @apply bg-righteous-primary hover:bg-righteous-primary/90 text-white rounded-righteous-sm px-righteous-md py-righteous-sm transition-colors duration-200;
+  }
+  
+  .righteous-button-secondary {
+    @apply bg-surface hover:bg-surface/80 text-text-primary border border-border rounded-righteous-sm px-righteous-md py-righteous-sm transition-colors duration-200;
+  }
+  
+  .righteous-input {
+    @apply bg-surface border border-border rounded-righteous-sm px-righteous-md py-righteous-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-righteous-primary;
+  }
+  
+  .righteous-text-display {
+    @apply text-3xl font-bold text-text-primary;
+  }
+  
+  .righteous-text-heading {
+    @apply text-xl font-semibold text-text-primary;
+  }
+  
+  .righteous-text-body {
+    @apply text-base leading-7 text-text-primary;
+  }
+  
+  .righteous-text-secondary {
+    @apply text-text-secondary;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(230 15% 15%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(220 50% 50%);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(220 50% 60%);
+}
+
+/* Frame-specific styles */
+.frame-container {
+  @apply min-h-screen bg-bg text-text-primary;
+}
+
+.frame-content {
+  @apply righteous-container py-righteous-lg;
+}
+
+/* Loading animation */
+@keyframes pulse-righteous {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse-righteous {
+  animation: pulse-righteous 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
