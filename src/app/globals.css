@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 230 15% 10%;
+    --foreground: 0 0% 95%;
+
+    --card: 230 15% 15%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 230 15% 15%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 220 50% 50%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 230 15% 20%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 230 15% 20%;
+    --muted-foreground: 0 0% 75%;
+
+    --accent: 180 60% 50%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 230 15% 25%;
+    --input: 230 15% 25%;
+    --ring: 220 50% 50%;
+
+    --radius: 10px;
+  }
+
+  .dark {
+    --background: 230 15% 10%;
+    --foreground: 0 0% 95%;
+
+    --card: 230 15% 15%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 230 15% 15%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 220 50% 50%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 230 15% 20%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 230 15% 20%;
+    --muted-foreground: 0 0% 75%;
+
+    --accent: 180 60% 50%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 230 15% 25%;
+    --input: 230 15% 25%;
+    --ring: 220 50% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-surface;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-primary/30 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-primary/50;
+}
+
+/* Animation utilities */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-in-out;
+}
+
+.animate-slide-in {
+  animation: slide-in 0.2s ease-in-out;
+}
+
+/* Focus styles */
+.focus-visible {
+  @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+}
+
+/* Typography improvements */
+.prose {
+  @apply text-text-primary;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  @apply text-text-primary;
+}
+
+.prose strong {
+  @apply text-text-primary font-semibold;
+}
+
+.prose code {
+  @apply bg-surface px-1 py-0.5 rounded text-sm;
+}
+
+.prose pre {
+  @apply bg-surface border border-primary/20 rounded-lg-custom;
+}
+
+/* Loading states */
+.loading-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.loading-dots > div {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: currentColor;
+  animation: loading-dots 1.4s infinite ease-in-out both;
+}
+
+.loading-dots > div:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.loading-dots > div:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes loading-dots {
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+/* Frame-specific styles */
+.frame-container {
+  @apply min-h-screen bg-bg text-text-primary;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.frame-content {
+  @apply max-w-xl mx-auto p-4;
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  .container {
+    @apply px-4;
+  }
+  
+  .text-3xl {
+    @apply text-2xl;
+  }
+  
+  .text-xl {
+    @apply text-lg;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --primary: 220 100% 70%;
+    --accent: 180 100% 70%;
+    --border: 0 0% 50%;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
