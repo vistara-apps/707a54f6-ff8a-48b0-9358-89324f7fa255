@@ -1,43 +1,171 @@
 import { createClient } from '@supabase/supabase-js';
-import { User, RightsTopic, Scenario, Transaction } from '@/types';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
+// Client-side Supabase client
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-// Database schema types for Supabase
+// Server-side Supabase client with service role key
+export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+
+// Database schema types
 export interface Database {
   public: {
     Tables: {
       users: {
-        Row: User;
-        Insert: Omit<User, 'createdAt' | 'updatedAt'>;
-        Update: Partial<Omit<User, 'userId' | 'createdAt' | 'updatedAt'>>;
+        Row: {
+          user_id: string;
+          farcaster_profile_id: string | null;
+          wallet_address: string | null;
+          purchased_content_ids: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          farcaster_profile_id?: string | null;
+          wallet_address?: string | null;
+          purchased_content_ids?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          farcaster_profile_id?: string | null;
+          wallet_address?: string | null;
+          purchased_content_ids?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
       };
       rights_topics: {
-        Row: RightsTopic;
-        Insert: Omit<RightsTopic, 'createdAt' | 'updatedAt'>;
-        Update: Partial<Omit<RightsTopic, 'topicId' | 'createdAt' | 'updatedAt'>>;
+        Row: {
+          topic_id: string;
+          title: string;
+          short_description: string;
+          detailed_content: string;
+          keywords: string[];
+          category: string;
+          is_premium: boolean;
+          price: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          topic_id: string;
+          title: string;
+          short_description: string;
+          detailed_content: string;
+          keywords: string[];
+          category: string;
+          is_premium?: boolean;
+          price?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          topic_id?: string;
+          title?: string;
+          short_description?: string;
+          detailed_content?: string;
+          keywords?: string[];
+          category?: string;
+          is_premium?: boolean;
+          price?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
       };
       scenarios: {
-        Row: Scenario;
-        Insert: Omit<Scenario, 'createdAt' | 'updatedAt'>;
-        Update: Partial<Omit<Scenario, 'scenarioId' | 'createdAt' | 'updatedAt'>>;
+        Row: {
+          scenario_id: string;
+          title: string;
+          trigger_keywords: string[];
+          ai_prompt_template: string;
+          checklists: any[];
+          rights_referenced: string[];
+          category: string;
+          is_premium: boolean;
+          price: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          scenario_id: string;
+          title: string;
+          trigger_keywords: string[];
+          ai_prompt_template: string;
+          checklists: any[];
+          rights_referenced: string[];
+          category: string;
+          is_premium?: boolean;
+          price?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          scenario_id?: string;
+          title?: string;
+          trigger_keywords?: string[];
+          ai_prompt_template?: string;
+          checklists?: any[];
+          rights_referenced?: string[];
+          category?: string;
+          is_premium?: boolean;
+          price?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
       };
       transactions: {
-        Row: Transaction;
-        Insert: Omit<Transaction, 'timestamp'>;
-        Update: Partial<Omit<Transaction, 'transactionId' | 'timestamp'>>;
+        Row: {
+          transaction_id: string;
+          user_id: string;
+          content_id: string;
+          content_type: string;
+          amount: number;
+          currency: string;
+          payment_method: string;
+          status: string;
+          timestamp: string;
+          transaction_hash: string | null;
+        };
+        Insert: {
+          transaction_id: string;
+          user_id: string;
+          content_id: string;
+          content_type: string;
+          amount: number;
+          currency: string;
+          payment_method: string;
+          status: string;
+          timestamp?: string;
+          transaction_hash?: string | null;
+        };
+        Update: {
+          transaction_id?: string;
+          user_id?: string;
+          content_id?: string;
+          content_type?: string;
+          amount?: number;
+          currency?: string;
+          payment_method?: string;
+          status?: string;
+          timestamp?: string;
+          transaction_hash?: string | null;
+        };
       };
     };
   };
 }
 
-// User operations
-export const userService = {
+// Helper functions for database operations
+export const dbHelpers = {
+  // User operations
   async createUser(userData: Database['public']['Tables']['users']['Insert']) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('users')
       .insert(userData)
       .select()
@@ -48,32 +176,29 @@ export const userService = {
   },
 
   async getUserById(userId: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('users')
       .select('*')
-      .eq('userId', userId)
-      .single();
-    
-    if (error) throw error;
-    return data;
-  },
-
-  async getUserByFarcasterProfile(farcasterProfileId: string) {
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('farcasterProfileId', farcasterProfileId)
+      .eq('user_id', userId)
       .single();
     
     if (error && error.code !== 'PGRST116') throw error;
     return data;
   },
 
-  async updateUser(userId: string, updates: Database['public']['Tables']['users']['Update']) {
-    const { data, error } = await supabase
+  async updateUserPurchases(userId: string, contentId: string) {
+    const user = await this.getUserById(userId);
+    if (!user) throw new Error('User not found');
+
+    const updatedContentIds = [...user.purchased_content_ids, contentId];
+    
+    const { data, error } = await supabaseAdmin
       .from('users')
-      .update(updates)
-      .eq('userId', userId)
+      .update({ 
+        purchased_content_ids: updatedContentIds,
+        updated_at: new Date().toISOString()
+      })
+      .eq('user_id', userId)
       .select()
       .single();
     
@@ -81,132 +206,55 @@ export const userService = {
     return data;
   },
 
-  async addPurchasedContent(userId: string, contentId: string) {
-    const user = await this.getUserById(userId);
-    const updatedContentIds = [...user.purchasedContentIds, contentId];
-    
-    return this.updateUser(userId, { purchasedContentIds: updatedContentIds });
-  }
-};
-
-// Rights topics operations
-export const rightsTopicService = {
-  async getAllTopics() {
+  // Rights topics operations
+  async getRightsTopic(topicId: string) {
     const { data, error } = await supabase
       .from('rights_topics')
       .select('*')
-      .order('title');
-    
-    if (error) throw error;
-    return data;
-  },
-
-  async getTopicById(topicId: string) {
-    const { data, error } = await supabase
-      .from('rights_topics')
-      .select('*')
-      .eq('topicId', topicId)
+      .eq('topic_id', topicId)
       .single();
     
     if (error) throw error;
     return data;
   },
 
-  async searchTopics(query: string) {
+  async searchRightsTopics(query: string, limit: number = 10) {
     const { data, error } = await supabase
       .from('rights_topics')
       .select('*')
-      .or(`title.ilike.%${query}%,shortDescription.ilike.%${query}%,keywords.cs.{${query}}`)
-      .order('title');
+      .or(`title.ilike.%${query}%,short_description.ilike.%${query}%,keywords.cs.{${query}}`)
+      .limit(limit);
     
     if (error) throw error;
     return data;
   },
 
-  async getFreeTopics() {
-    const { data, error } = await supabase
-      .from('rights_topics')
-      .select('*')
-      .eq('isPremium', false)
-      .order('title');
-    
-    if (error) throw error;
-    return data;
-  },
-
-  async getPremiumTopics() {
-    const { data, error } = await supabase
-      .from('rights_topics')
-      .select('*')
-      .eq('isPremium', true)
-      .order('title');
-    
-    if (error) throw error;
-    return data;
-  }
-};
-
-// Scenarios operations
-export const scenarioService = {
-  async getAllScenarios() {
+  // Scenario operations
+  async getScenario(scenarioId: string) {
     const { data, error } = await supabase
       .from('scenarios')
       .select('*')
-      .order('title');
-    
-    if (error) throw error;
-    return data;
-  },
-
-  async getScenarioById(scenarioId: string) {
-    const { data, error } = await supabase
-      .from('scenarios')
-      .select('*')
-      .eq('scenarioId', scenarioId)
+      .eq('scenario_id', scenarioId)
       .single();
     
     if (error) throw error;
     return data;
   },
 
-  async searchScenarios(query: string) {
+  async searchScenarios(query: string, limit: number = 10) {
     const { data, error } = await supabase
       .from('scenarios')
       .select('*')
-      .or(`title.ilike.%${query}%,triggerKeywords.cs.{${query}}`)
-      .order('title');
+      .or(`title.ilike.%${query}%,trigger_keywords.cs.{${query}}`)
+      .limit(limit);
     
     if (error) throw error;
     return data;
   },
 
-  async getFreeScenarios() {
-    const { data, error } = await supabase
-      .from('scenarios')
-      .select('*')
-      .eq('isPremium', false)
-      .order('title');
-    
-    if (error) throw error;
-    return data;
-  },
-
-  async getPremiumScenarios() {
-    const { data, error } = await supabase
-      .from('scenarios')
-      .select('*')
-      .eq('isPremium', true)
-      .order('title');
-    
-    if (error) throw error;
-    return data;
-  }
-};
-
-// Transaction operations
-export const transactionService = {
+  // Transaction operations
   async createTransaction(transactionData: Database['public']['Tables']['transactions']['Insert']) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('transactions')
       .insert(transactionData)
       .select()
@@ -216,11 +264,17 @@ export const transactionService = {
     return data;
   },
 
-  async getTransactionById(transactionId: string) {
-    const { data, error } = await supabase
+  async updateTransactionStatus(transactionId: string, status: string, transactionHash?: string) {
+    const updateData: Database['public']['Tables']['transactions']['Update'] = {
+      status,
+      ...(transactionHash && { transaction_hash: transactionHash })
+    };
+
+    const { data, error } = await supabaseAdmin
       .from('transactions')
-      .select('*')
-      .eq('transactionId', transactionId)
+      .update(updateData)
+      .eq('transaction_id', transactionId)
+      .select()
       .single();
     
     if (error) throw error;
@@ -228,36 +282,13 @@ export const transactionService = {
   },
 
   async getUserTransactions(userId: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('transactions')
       .select('*')
-      .eq('userId', userId)
+      .eq('user_id', userId)
       .order('timestamp', { ascending: false });
-    
-    if (error) throw error;
-    return data;
-  },
-
-  async updateTransactionStatus(transactionId: string, status: Transaction['status']) {
-    const { data, error } = await supabase
-      .from('transactions')
-      .update({ status })
-      .eq('transactionId', transactionId)
-      .select()
-      .single();
     
     if (error) throw error;
     return data;
   }
 };
-
-// Helper function to check if user has access to premium content
-export async function hasAccessToContent(userId: string, contentId: string): Promise<boolean> {
-  try {
-    const user = await userService.getUserById(userId);
-    return user.purchasedContentIds.includes(contentId);
-  } catch (error) {
-    console.error('Error checking content access:', error);
-    return false;
-  }
-}

@@ -23,7 +23,7 @@ module.exports = {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
+          DEFAULT: "hsl(220 50% 50%)",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
@@ -39,7 +39,7 @@ module.exports = {
           foreground: "hsl(var(--muted-foreground))",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
+          DEFAULT: "hsl(180 60% 50%)",
           foreground: "hsl(var(--accent-foreground))",
         },
         popover: {
@@ -50,32 +50,33 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // Custom Righteous theme colors from PRD
+        // Custom design system colors
         'bg': 'hsl(230 15% 10%)',
         'surface': 'hsl(230 15% 15%)',
         'text-primary': 'hsl(0 0% 95%)',
         'text-secondary': 'hsl(0 0% 75%)',
-        'righteous-primary': 'hsl(220 50% 50%)',
-        'righteous-accent': 'hsl(180 60% 50%)',
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-        // Custom radius from PRD
-        'righteous-lg': '16px',
-        'righteous-md': '10px',
-        'righteous-sm': '6px',
+        // Custom design system radius
+        'sm-custom': '6px',
+        'md-custom': '10px',
+        'lg-custom': '16px',
       },
       spacing: {
-        // Custom spacing from PRD
-        'righteous-sm': '8px',
-        'righteous-md': '12px',
-        'righteous-lg': '20px',
+        // Custom design system spacing
+        'sm-custom': '8px',
+        'md-custom': '12px',
+        'lg-custom': '20px',
       },
       boxShadow: {
-        // Custom shadow from PRD
-        'righteous-card': '0 4px 12px hsla(220, 50%, 50%, 0.24)',
+        // Custom design system shadows
+        'card': '0 4px 12px hsla(220, 50%, 50%, 0.24)',
+      },
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {
@@ -86,27 +87,22 @@ module.exports = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: 0 },
         },
+        "fade-in": {
+          from: { opacity: 0, transform: "translateY(10px)" },
+          to: { opacity: 1, transform: "translateY(0)" },
+        },
+        "slide-in": {
+          from: { transform: "translateX(-100%)" },
+          to: { transform: "translateX(0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-      },
-      typography: {
-        // Custom typography from PRD
-        'righteous-display': {
-          fontSize: '1.875rem',
-          fontWeight: '700',
-        },
-        'righteous-heading': {
-          fontSize: '1.25rem',
-          fontWeight: '600',
-        },
-        'righteous-body': {
-          fontSize: '1rem',
-          lineHeight: '1.75',
-        },
+        "fade-in": "fade-in 0.2s ease-in-out",
+        "slide-in": "slide-in 0.2s ease-in-out",
       },
     },
   },
-  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+  plugins: [require("tailwindcss-animate")],
 }

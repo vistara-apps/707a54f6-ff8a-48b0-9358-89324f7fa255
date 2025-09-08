@@ -1,7 +1,8 @@
-// Database Types based on PRD Data Model
+// Data Model Types based on specifications
+
 export interface User {
   userId: string;
-  farcasterProfileId: string;
+  farcasterProfileId?: string;
   walletAddress?: string;
   purchasedContentIds: string[];
   createdAt: Date;
@@ -14,6 +15,7 @@ export interface RightsTopic {
   shortDescription: string;
   detailedContent: string;
   keywords: string[];
+  category: string;
   isPremium: boolean;
   price?: number;
   createdAt: Date;
@@ -27,6 +29,7 @@ export interface Scenario {
   aiPromptTemplate: string;
   checklists: ChecklistItem[];
   rightsReferenced: string[];
+  category: string;
   isPremium: boolean;
   price?: number;
   createdAt: Date;
@@ -37,7 +40,7 @@ export interface ChecklistItem {
   id: string;
   text: string;
   isCompleted?: boolean;
-  priority: 'low' | 'medium' | 'high';
+  priority: 'high' | 'medium' | 'low';
 }
 
 export interface Transaction {
@@ -46,138 +49,155 @@ export interface Transaction {
   contentId: string;
   contentType: 'topic' | 'scenario' | 'ai_guidance';
   amount: number;
-  currency: 'USD' | 'USDC';
-  paymentMethod: 'stripe' | 'crypto';
+  currency: string;
+  paymentMethod: 'crypto' | 'stripe';
   status: 'pending' | 'completed' | 'failed';
   timestamp: Date;
+  transactionHash?: string;
 }
 
-// Farcaster Frame Types
-export interface FrameRequest {
-  untrustedData: {
-    fid: number;
-    url: string;
-    messageHash: string;
-    timestamp: number;
-    network: number;
-    buttonIndex: number;
-    inputText?: string;
-    castId: {
-      fid: number;
-      hash: string;
-    };
-  };
-  trustedData: {
-    messageBytes: string;
-  };
+// UI Component Types
+export interface SearchResult {
+  id: string;
+  title: string;
+  description: string;
+  type: 'topic' | 'scenario';
+  isPremium: boolean;
+  price?: number;
+  relevanceScore: number;
 }
 
-export interface FrameResponse {
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+  scenarioId?: string;
+  isStreaming?: boolean;
+}
+
+export interface FrameData {
+  title: string;
+  description: string;
   image: string;
-  buttons?: FrameButton[];
-  input?: FrameInput;
-  postUrl?: string;
-  aspectRatio?: '1.91:1' | '1:1';
+  buttons: FrameButton[];
+  input?: {
+    text: string;
+    placeholder?: string;
+  };
 }
 
 export interface FrameButton {
-  label: string;
-  action?: 'post' | 'post_redirect' | 'link' | 'mint';
+  text: string;
+  action: 'post' | 'post_redirect' | 'link';
   target?: string;
 }
 
-export interface FrameInput {
-  text: string;
+// API Response Types
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
 }
 
-// AI and Search Types
-export interface SearchQuery {
-  query: string;
-  type: 'keyword' | 'scenario' | 'general';
-  userId?: string;
+export interface SearchResponse {
+  results: SearchResult[];
+  totalCount: number;
+  hasMore: boolean;
 }
 
-export interface SearchResult {
-  type: 'topic' | 'scenario';
-  id: string;
-  title: string;
-  description: string;
-  relevanceScore: number;
-  isPremium: boolean;
-  price?: number;
-}
-
-export interface AIGuidanceRequest {
-  scenario: string;
-  userContext?: string;
-  userId: string;
-}
-
-export interface AIGuidanceResponse {
-  guidance: string;
-  actionItems: string[];
-  relatedRights: string[];
-  confidence: number;
-  sources?: string[];
-}
-
-// Payment Types
 export interface PaymentIntent {
-  id: string;
+  clientSecret: string;
   amount: number;
   currency: string;
-  status: string;
-  clientSecret?: string;
-}
-
-export interface PurchaseRequest {
-  userId: string;
   contentId: string;
-  contentType: 'topic' | 'scenario' | 'ai_guidance';
-  paymentMethod: 'stripe' | 'crypto';
 }
 
-// Component Props Types
-export interface SearchBarProps {
-  onSearch: (query: string) => void;
-  placeholder?: string;
-  isLoading?: boolean;
+// Farcaster Types
+export interface FarcasterUser {
+  fid: number;
+  username: string;
+  displayName: string;
+  pfpUrl?: string;
+  bio?: string;
+  followerCount: number;
+  followingCount: number;
+  verifications: string[];
 }
 
-export interface CardProps {
-  title: string;
-  description: string;
-  isPremium?: boolean;
-  price?: number;
-  onClick?: () => void;
-  className?: string;
+export interface FrameContext {
+  user?: FarcasterUser;
+  cast?: {
+    hash: string;
+    author: FarcasterUser;
+    text: string;
+  };
+  buttonIndex?: number;
+  inputText?: string;
 }
 
-export interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'icon';
-  size?: 'sm' | 'md' | 'lg';
-  isLoading?: boolean;
-  disabled?: boolean;
-  onClick?: () => void;
-  children: React.ReactNode;
-  className?: string;
-}
-
-export interface AgentChatProps {
-  variant?: 'withContext' | 'compact';
-  initialMessage?: string;
-  onResponse?: (response: AIGuidanceResponse) => void;
+// Privy Types
+export interface PrivyUser {
+  id: string;
+  wallet?: {
+    address: string;
+    chainType: string;
+  };
+  farcaster?: {
+    fid: number;
+    username: string;
+    displayName: string;
+  };
 }
 
 // Error Types
-export interface APIError {
-  code: string;
-  message: string;
-  details?: any;
+export class RighteousError extends Error {
+  constructor(
+    message: string,
+    public code: string,
+    public statusCode: number = 500
+  ) {
+    super(message);
+    this.name = 'RighteousError';
+  }
+}
+
+export class PaymentError extends RighteousError {
+  constructor(message: string, public paymentMethod: string) {
+    super(message, 'PAYMENT_ERROR', 402);
+    this.name = 'PaymentError';
+  }
+}
+
+export class AuthenticationError extends RighteousError {
+  constructor(message: string = 'Authentication required') {
+    super(message, 'AUTH_ERROR', 401);
+    this.name = 'AuthenticationError';
+  }
+}
+
+export class ContentNotFoundError extends RighteousError {
+  constructor(contentId: string) {
+    super(`Content not found: ${contentId}`, 'CONTENT_NOT_FOUND', 404);
+    this.name = 'ContentNotFoundError';
+  }
 }
 
 // Utility Types
 export type ContentType = 'topic' | 'scenario' | 'ai_guidance';
-export type PaymentMethod = 'stripe' | 'crypto';
-export type UserRole = 'free' | 'premium';
-export type Priority = 'low' | 'medium' | 'high';
+export type PaymentMethod = 'crypto' | 'stripe';
+export type UserRole = 'user' | 'admin';
+export type ContentCategory = 
+  | 'employment'
+  | 'housing'
+  | 'consumer'
+  | 'criminal'
+  | 'civil'
+  | 'family'
+  | 'immigration'
+  | 'disability'
+  | 'general';
+
+export type PriorityLevel = 'high' | 'medium' | 'low';
+export type TransactionStatus = 'pending' | 'completed' | 'failed';

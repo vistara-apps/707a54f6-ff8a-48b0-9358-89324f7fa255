@@ -1,264 +1,310 @@
 import OpenAI from 'openai';
-import { AIGuidanceRequest, AIGuidanceResponse } from '@/types';
+import { RighteousError } from '@/types';
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-// System prompt for legal rights simplification
-const LEGAL_SIMPLIFICATION_PROMPT = `You are a legal rights expert who specializes in translating complex legal language into simple, actionable guidance for everyday people. Your role is to:
+export interface AIResponse {
+  content: string;
+  usage?: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+  };
+}
 
-1. Explain legal rights in plain English that anyone can understand
-2. Provide practical, step-by-step guidance for specific situations
-3. Focus on what people can actually DO with their rights
-4. Avoid legal jargon and complex terminology
-5. Be empathetic to people in stressful situations
-6. Always remind users that this is general information and they should consult a lawyer for specific legal advice
+export class OpenAIService {
+  private static instance: OpenAIService;
 
-Keep responses concise, actionable, and reassuring. Structure your responses with clear action items when possible.`;
+  public static getInstance(): OpenAIService {
+    if (!OpenAIService.instance) {
+      OpenAIService.instance = new OpenAIService();
+    }
+    return OpenAIService.instance;
+  }
 
-// Scenario-specific prompt templates
-const SCENARIO_PROMPTS = {
-  'police-interaction': `You are helping someone who is interacting with police. Focus on:
-- Constitutional rights (4th, 5th, 6th amendments)
-- What to say and not say
-- How to remain calm and safe
-- When to ask for a lawyer
-- How to document the interaction`,
-  
-  'landlord-dispute': `You are helping someone with a landlord issue. Focus on:
-- Tenant rights and responsibilities
-- Proper procedures for complaints
-- Documentation requirements
-- When to involve authorities
-- How to protect their housing`,
-  
-  'workplace-rights': `You are helping someone with workplace issues. Focus on:
-- Employment rights and protections
-- How to report violations
-- Documentation best practices
-- When to contact agencies like EEOC
-- Protecting against retaliation`,
-  
-  'consumer-protection': `You are helping someone with consumer issues. Focus on:
-- Consumer protection laws
-- How to dispute charges or returns
-- Reporting fraud or scams
-- Getting refunds or compensation
-- Protecting personal information`,
-  
-  'general': `You are helping someone understand their legal rights in a general situation. Focus on:
-- Identifying the key legal issues
-- Explaining relevant rights in simple terms
-- Providing actionable next steps
-- Suggesting when to seek professional help
-- Offering reassurance and clarity`
-};
-
-export class LegalAIService {
   /**
-   * Simplify complex legal text into plain English
+   * Simplify complex legal text into plain language
    */
-  async simplifyLegalText(legalText: string): Promise<string> {
+  async simplifyLegalText(legalText: string): Promise<AIResponse> {
     try {
       const response = await openai.chat.completions.create({
         model: 'gpt-4',
         messages: [
           {
             role: 'system',
-            content: LEGAL_SIMPLIFICATION_PROMPT
+            content: `You are a legal expert who specializes in translating complex legal language into simple, actionable terms that anyone can understand. 
+            
+            Your task is to:
+            1. Break down complex legal jargon into plain English
+            2. Explain what rights mean in practical terms
+            3. Provide actionable steps when applicable
+            4. Use clear, concise language
+            5. Maintain accuracy while improving accessibility
+            
+            Format your response in a clear, structured way with bullet points or numbered lists when helpful.`
           },
           {
             role: 'user',
-            content: `Please simplify this legal text into plain English that anyone can understand:\n\n${legalText}`
+            content: `Please simplify this legal text: ${legalText}`
           }
         ],
-        max_tokens: 1000,
         temperature: 0.3,
+        max_tokens: 1000,
       });
 
-      return response.choices[0]?.message?.content || 'Unable to simplify text';
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new RighteousError('No response from OpenAI', 'AI_ERROR');
+      }
+
+      return {
+        content,
+        usage: {
+          promptTokens: response.usage?.prompt_tokens || 0,
+          completionTokens: response.usage?.completion_tokens || 0,
+          totalTokens: response.usage?.total_tokens || 0,
+        }
+      };
     } catch (error) {
-      console.error('Error simplifying legal text:', error);
-      throw new Error('Failed to simplify legal text');
+      console.error('OpenAI simplification error:', error);
+      throw new RighteousError(
+        'Failed to simplify legal text',
+        'AI_SIMPLIFICATION_ERROR'
+      );
     }
   }
 
   /**
    * Generate scenario-specific guidance
    */
-  async generateScenarioGuidance(request: AIGuidanceRequest): Promise<AIGuidanceResponse> {
+  async generateScenarioGuidance(
+    scenarioTemplate: string,
+    userQuery: string,
+    context?: string
+  ): Promise<AIResponse> {
     try {
-      // Determine the scenario type based on keywords
-      const scenarioType = this.detectScenarioType(request.scenario);
-      const systemPrompt = SCENARIO_PROMPTS[scenarioType] || SCENARIO_PROMPTS.general;
+      const systemPrompt = `You are a legal rights advisor helping people understand their rights in specific situations. 
+      
+      Your responses should:
+      1. Be practical and actionable
+      2. Focus on immediate steps the person can take
+      3. Explain relevant rights clearly
+      4. Provide specific guidance for the situation
+      5. Include important warnings or considerations
+      6. Be empathetic and supportive
+      
+      Always remind users that this is general information and they should consult with a qualified attorney for specific legal advice.
+      
+      Scenario Template: ${scenarioTemplate}
+      ${context ? `Additional Context: ${context}` : ''}`;
 
       const response = await openai.chat.completions.create({
         model: 'gpt-4',
         messages: [
           {
             role: 'system',
-            content: `${LEGAL_SIMPLIFICATION_PROMPT}\n\n${systemPrompt}`
+            content: systemPrompt
           },
           {
             role: 'user',
-            content: `I need help with this situation: ${request.scenario}${request.userContext ? `\n\nAdditional context: ${request.userContext}` : ''}\n\nPlease provide specific, actionable guidance.`
+            content: userQuery
           }
         ],
-        max_tokens: 1500,
         temperature: 0.4,
+        max_tokens: 1500,
       });
 
-      const content = response.choices[0]?.message?.content || '';
-      
-      // Parse the response to extract structured information
-      const guidance = this.parseGuidanceResponse(content);
-      
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new RighteousError('No response from OpenAI', 'AI_ERROR');
+      }
+
       return {
-        guidance: guidance.text,
-        actionItems: guidance.actionItems,
-        relatedRights: guidance.relatedRights,
-        confidence: 0.85, // Default confidence score
-        sources: ['General legal principles', 'Constitutional rights', 'Common law practices']
+        content,
+        usage: {
+          promptTokens: response.usage?.prompt_tokens || 0,
+          completionTokens: response.usage?.completion_tokens || 0,
+          totalTokens: response.usage?.total_tokens || 0,
+        }
       };
     } catch (error) {
-      console.error('Error generating scenario guidance:', error);
-      throw new Error('Failed to generate guidance');
+      console.error('OpenAI scenario guidance error:', error);
+      throw new RighteousError(
+        'Failed to generate scenario guidance',
+        'AI_GUIDANCE_ERROR'
+      );
     }
   }
 
   /**
-   * Search and explain specific rights
+   * Generate search keywords from user query
    */
-  async explainRights(query: string): Promise<string> {
-    try {
-      const response = await openai.chat.completions.create({
-        model: 'gpt-4',
-        messages: [
-          {
-            role: 'system',
-            content: LEGAL_SIMPLIFICATION_PROMPT
-          },
-          {
-            role: 'user',
-            content: `Please explain these rights in simple terms: ${query}\n\nInclude what these rights mean in practice and how someone can exercise them.`
-          }
-        ],
-        max_tokens: 800,
-        temperature: 0.3,
-      });
-
-      return response.choices[0]?.message?.content || 'Unable to explain rights';
-    } catch (error) {
-      console.error('Error explaining rights:', error);
-      throw new Error('Failed to explain rights');
-    }
-  }
-
-  /**
-   * Generate keywords for content categorization
-   */
-  async generateKeywords(content: string): Promise<string[]> {
+  async generateSearchKeywords(userQuery: string): Promise<string[]> {
     try {
       const response = await openai.chat.completions.create({
         model: 'gpt-3.5-turbo',
         messages: [
           {
             role: 'system',
-            content: 'You are a legal content categorization expert. Generate relevant keywords for legal content.'
+            content: `You are a legal search expert. Given a user's query about legal rights, generate relevant search keywords that would help find the most appropriate legal information.
+            
+            Return only a JSON array of keywords, no other text. Focus on:
+            1. Legal terms and concepts
+            2. Relevant areas of law
+            3. Common synonyms and variations
+            4. Specific situations or contexts
+            
+            Example: ["employment", "workplace rights", "discrimination", "harassment"]`
           },
           {
             role: 'user',
-            content: `Generate 5-10 relevant keywords for this legal content:\n\n${content}\n\nReturn only the keywords, separated by commas.`
+            content: userQuery
           }
         ],
-        max_tokens: 200,
         temperature: 0.2,
+        max_tokens: 200,
       });
 
-      const keywordsText = response.choices[0]?.message?.content || '';
-      return keywordsText.split(',').map(k => k.trim()).filter(k => k.length > 0);
-    } catch (error) {
-      console.error('Error generating keywords:', error);
-      return [];
-    }
-  }
-
-  /**
-   * Detect scenario type from user input
-   */
-  private detectScenarioType(scenario: string): keyof typeof SCENARIO_PROMPTS {
-    const lowerScenario = scenario.toLowerCase();
-    
-    if (lowerScenario.includes('police') || lowerScenario.includes('arrest') || lowerScenario.includes('officer')) {
-      return 'police-interaction';
-    }
-    if (lowerScenario.includes('landlord') || lowerScenario.includes('rent') || lowerScenario.includes('eviction')) {
-      return 'landlord-dispute';
-    }
-    if (lowerScenario.includes('work') || lowerScenario.includes('job') || lowerScenario.includes('employer')) {
-      return 'workplace-rights';
-    }
-    if (lowerScenario.includes('purchase') || lowerScenario.includes('refund') || lowerScenario.includes('scam')) {
-      return 'consumer-protection';
-    }
-    
-    return 'general';
-  }
-
-  /**
-   * Parse AI response into structured guidance
-   */
-  private parseGuidanceResponse(content: string): {
-    text: string;
-    actionItems: string[];
-    relatedRights: string[];
-  } {
-    const lines = content.split('\n').filter(line => line.trim());
-    const actionItems: string[] = [];
-    const relatedRights: string[] = [];
-    let text = content;
-
-    // Extract action items (lines starting with numbers, bullets, or "Step")
-    lines.forEach(line => {
-      const trimmed = line.trim();
-      if (
-        /^\d+\./.test(trimmed) || 
-        /^[-•*]/.test(trimmed) || 
-        /^Step \d+/i.test(trimmed)
-      ) {
-        actionItems.push(trimmed.replace(/^[-•*\d+\.\s]+/, ''));
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new RighteousError('No response from OpenAI', 'AI_ERROR');
       }
-    });
 
-    // Extract rights mentions (basic pattern matching)
-    const rightsPatterns = [
-      /right to remain silent/i,
-      /right to an attorney/i,
-      /fourth amendment/i,
-      /fifth amendment/i,
-      /miranda rights/i,
-      /due process/i,
-      /equal protection/i,
-      /freedom of speech/i,
-      /privacy rights/i
-    ];
+      try {
+        return JSON.parse(content);
+      } catch {
+        // Fallback: extract keywords manually
+        return content
+          .replace(/[^\w\s,]/g, '')
+          .split(',')
+          .map(k => k.trim())
+          .filter(k => k.length > 0);
+      }
+    } catch (error) {
+      console.error('OpenAI keyword generation error:', error);
+      // Fallback: basic keyword extraction
+      return userQuery
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(word => word.length > 3);
+    }
+  }
 
-    rightsPatterns.forEach(pattern => {
-      if (pattern.test(content)) {
-        const match = content.match(pattern);
-        if (match) {
-          relatedRights.push(match[0]);
+  /**
+   * Analyze user query to determine intent and category
+   */
+  async analyzeUserIntent(userQuery: string): Promise<{
+    intent: 'search' | 'scenario' | 'general';
+    category: string;
+    confidence: number;
+    suggestedActions: string[];
+  }> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: 'gpt-3.5-turbo',
+        messages: [
+          {
+            role: 'system',
+            content: `Analyze the user's query to determine their intent and categorize their legal question.
+            
+            Return a JSON object with:
+            - intent: "search" (looking for specific rights info), "scenario" (need guidance for situation), or "general" (broad question)
+            - category: one of "employment", "housing", "consumer", "criminal", "civil", "family", "immigration", "disability", "general"
+            - confidence: number between 0-1
+            - suggestedActions: array of 2-3 suggested next steps
+            
+            Example:
+            {
+              "intent": "scenario",
+              "category": "employment",
+              "confidence": 0.9,
+              "suggestedActions": ["Review workplace harassment policies", "Document incidents", "Contact HR department"]
+            }`
+          },
+          {
+            role: 'user',
+            content: userQuery
+          }
+        ],
+        temperature: 0.1,
+        max_tokens: 300,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new RighteousError('No response from OpenAI', 'AI_ERROR');
+      }
+
+      return JSON.parse(content);
+    } catch (error) {
+      console.error('OpenAI intent analysis error:', error);
+      // Fallback analysis
+      return {
+        intent: 'general',
+        category: 'general',
+        confidence: 0.5,
+        suggestedActions: ['Search for relevant rights information', 'Explore common scenarios']
+      };
+    }
+  }
+
+  /**
+   * Stream response for real-time chat
+   */
+  async *streamScenarioGuidance(
+    scenarioTemplate: string,
+    userQuery: string,
+    context?: string
+  ): AsyncGenerator<string, void, unknown> {
+    try {
+      const systemPrompt = `You are a legal rights advisor helping people understand their rights in specific situations. 
+      
+      Your responses should:
+      1. Be practical and actionable
+      2. Focus on immediate steps the person can take
+      3. Explain relevant rights clearly
+      4. Provide specific guidance for the situation
+      5. Include important warnings or considerations
+      6. Be empathetic and supportive
+      
+      Always remind users that this is general information and they should consult with a qualified attorney for specific legal advice.
+      
+      Scenario Template: ${scenarioTemplate}
+      ${context ? `Additional Context: ${context}` : ''}`;
+
+      const stream = await openai.chat.completions.create({
+        model: 'gpt-4',
+        messages: [
+          {
+            role: 'system',
+            content: systemPrompt
+          },
+          {
+            role: 'user',
+            content: userQuery
+          }
+        ],
+        temperature: 0.4,
+        max_tokens: 1500,
+        stream: true,
+      });
+
+      for await (const chunk of stream) {
+        const content = chunk.choices[0]?.delta?.content;
+        if (content) {
+          yield content;
         }
       }
-    });
-
-    return {
-      text,
-      actionItems: actionItems.slice(0, 5), // Limit to 5 action items
-      relatedRights: [...new Set(relatedRights)] // Remove duplicates
-    };
+    } catch (error) {
+      console.error('OpenAI streaming error:', error);
+      throw new RighteousError(
+        'Failed to stream scenario guidance',
+        'AI_STREAMING_ERROR'
+      );
+    }
   }
 }
 
-export const legalAI = new LegalAIService();
+export const aiService = OpenAIService.getInstance();
